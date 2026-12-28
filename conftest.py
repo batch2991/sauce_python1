@@ -17,9 +17,10 @@ def set_playwright_timeouts(page: Page):
 @pytest.fixture(scope="session")
 def auth_state_file(playwright:Playwright, tmp_path_factory) -> str:
     # Get the shared root temp directory across all xdist workers
-    root_tmp_dir = tmp_path_factory.getbasetemp().parent
-    auth_file = root_tmp_dir / "auth.json"
-    lock_file = root_tmp_dir / "auth.json.lock"
+    auth_dir = Path("reports/.auth").resolve()
+    auth_dir.mkdir(parents=True, exist_ok=True)
+    auth_file = auth_dir / "auth.json"
+    lock_file = auth_dir / "auth.json.lock"
 
     with FileLock(str(lock_file)):
         # Only the first worker creates the file; others see it exists and skip login
