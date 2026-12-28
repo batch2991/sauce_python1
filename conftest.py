@@ -134,7 +134,6 @@ def pytest_sessionfinish(session):
             )
 
             generated_html = report_dir / "index.html"
-            final_html = report_dir / "SauceDemo_Test_Report.html"
 
             if generated_html.exists():
                 html_content = generated_html.read_text(encoding="utf-8")
@@ -170,7 +169,7 @@ def pytest_sessionfinish(session):
                         font-size: 16px !important;
                     }}
                 </style>
-                 <script>
+                <script>
                     document.title = "SauceDemo E2E Test Report";
                     const observer = new MutationObserver(() => {{
                         document.querySelectorAll('.widget__title').forEach((el) => {{
@@ -186,14 +185,12 @@ def pytest_sessionfinish(session):
 
                 html_content = html_content.replace("</head>", custom_inject, 1)
 
-                # 5. Save as final standalone HTML file and remove index.html
-                final_html.write_text(html_content, encoding="utf-8")
-                generated_html.unlink(missing_ok=True)
+                # 5. Overwrite index.html in place so Jenkins publishHTML & emailext find it directly
+                generated_html.write_text(html_content, encoding="utf-8")
         else:
             print(
                 "\n[Warning] 'allure' CLI not found in PATH. Skipping HTML report generation."
             )
-
 
 
 
