@@ -1,4 +1,4 @@
-import pytest,allure,shutil,subprocess,base64
+import pytest,allure,shutil,subprocess,base64,time
 from playwright.sync_api import Page,Playwright
 from pathlib import Path
 from slugify import slugify
@@ -23,8 +23,8 @@ def auth_state_file(playwright:Playwright, tmp_path_factory) -> str:
     lock_file = auth_dir / "auth.json.lock"
 
     with FileLock(str(lock_file)):
-        # Only the first worker creates the file; others see it exists and skip login
-        if not auth_file.exists():
+        is_stale = auth_file.exists() and (time.time() - auth_file.stat().st_mtime > 300)
+        if not auth_file.exists() or is_stale:
             browser=playwright.chromium.launch()
             context = browser.new_context()
             page = context.new_page()
